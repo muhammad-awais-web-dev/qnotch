@@ -15,8 +15,9 @@ var tests = new List<(string Name, Action Run)>
     ("Analytics privacy, consent, bounded delivery, retries and identity", AnalyticsChecks.Run),
     ("Terminal defaults, local opt-in, bounded VT screen and input encoding", TerminalChecks.Deterministic),
     ("Taildrop LocalAPI parsing, escaped paths, safe inbox names and set-if-changed state", TaildropChecks.Deterministic),
+    ("NearMesh local API discovery, bearer requests, parsing and defaults", NearMeshChecks.Deterministic),
     ("Agent hooks: Claude Code exec form, the shell form still ours, another copy, the user's own hooks, and waiting or receiving text", AgentChecks.Run),
-    ("Drop screen targets: File tray and Taildrop tiles, and the reasons a tile is off", DropChecks.Run),
+    ("Drop screen targets: File tray, Taildrop and NearMesh tiles, and the reasons a tile is off", DropChecks.Run),
     ("Small and Medium bodies fit live, empty, loading and error states", CardRenderingChecks.Run),
     ("Home sizes preserve defaults, reject unsupported choices and survive reload", () =>
     {

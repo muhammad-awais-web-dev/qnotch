@@ -7,6 +7,7 @@ using QNotch.Modules.FileTray;
 using QNotch.Modules.Github;
 using QNotch.Modules.Media;
 using QNotch.Modules.Notes;
+using QNotch.Modules.NearMesh;
 using QNotch.Modules.Notifications;
 using QNotch.Modules.Pomodoro;
 using QNotch.Modules.Scheduled;
@@ -39,6 +40,8 @@ public static class ModuleList
             Tip: _ => "Drag files onto the notch to keep them within reach."),
         new("taildrop", "Taildrop", "Send files to your devices on Tailscale: drag them onto the notch and drop them on a device. Needs Tailscale; off by default.", () => new TaildropModule(),
             Glyph: TaildropModule.Icon, Tip: _ => "Drag files onto the notch and drop them on a Taildrop device to send them over Tailscale.", DefaultEnabled: false),
+        new("nearmesh", "NearMesh", "Send files and folders to your nearby devices through NearMesh: drag them onto the notch and drop them on a device. Needs NearMesh with its QNotch local API on; off by default.", () => new NearMeshModule(),
+            Glyph: NearMeshModule.Icon, Tip: _ => "Drag files or folders onto the notch and drop them on a NearMesh device to send them over your local network.", DefaultEnabled: false),
         new("notifications", "Notifications", "Lets apps and scripts post notifications to the notch: QNotch.exe notify, a named pipe or local HTTP.", () => new NotificationsModule(), Early: true,
             Shared: new(typeof(NotificationSettings), "ToastSeconds:0..60", "RetentionDays:1..30", "OpenOnError", "Sound", "QuietDuringCalls"), Glyph: NotifyIcons.Bell),
         new("capture", "Mic and camera", "A glyph in the pill and the game bar while an app uses your microphone or camera.", () => new CaptureModule(), Early: true, Glyph: ""),
@@ -60,7 +63,7 @@ public static class ModuleList
     [
         ("At a glance", ["stats", "media", "weather", "capture", "timer", "volume"]),
         ("Get things done", ["clipboard", "search", "note", "filetray", "colorpicker", "scheduled"]),
-        ("For developers", ["agents", "ai", "github", "notifications", "taildrop", "terminal"]),
+        ("For developers", ["agents", "ai", "github", "notifications", "taildrop", "nearmesh", "terminal"]),
     ];
 
     /// <summary>Old module id to the ids it was split into. An old id in DisabledModules turns all of them off.</summary>

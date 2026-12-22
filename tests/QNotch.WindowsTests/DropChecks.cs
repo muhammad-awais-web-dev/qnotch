@@ -1,8 +1,9 @@
 using QNotch.Modules;
 using QNotch.Modules.FileTray;
+using QNotch.Modules.NearMesh;
 using QNotch.Modules.Taildrop;
 
-/// <summary>Drop screen targets (spec/drop-screen.md): what File tray and Taildrop offer for the dragged files, and when a tile is off.</summary>
+/// <summary>Drop screen targets (spec/drop-screen.md): what File tray, Taildrop and NearMesh offer for the dragged files, and when a tile is off.</summary>
 static class DropChecks
 {
     public static void Run()
@@ -40,6 +41,29 @@ static class DropChecks
         st.SetTransfer(true, "n1", "Sending a.txt", "TextSecondaryBrush", 0.2);
         Require(Targets(["a.txt"]).All(x => !x.Enabled && x.Subtitle == "Busy sending"));
         Require(Targets(["dir"], folders: true).All(x => x.Subtitle == "Folders can't be sent")); // the folder reason wins over busy
+
+        // NearMesh: folders are welcome, offline devices queue, blocked devices are off.
+        var nm = new NearMeshState();
+        (NearMeshDevice Device, string[] Paths)? nmSent = null;
+        IReadOnlyList<DropTarget> NmTargets() => NearMeshModule.DropTargets(nm, (d, p) => nmSent = (d, p));
+        Require(NmTargets() is [{ Enabled: false, Title: "Checking NearMesh" }]);
+        nm.Set(NearMeshAvailability.NotRunning, null, "missing");
+        Require(NmTargets() is [{ Enabled: false, Title: "NearMesh is not running" }]);
+        nm.Set(NearMeshAvailability.Ready, [], "");
+        Require(NmTargets() is [{ Enabled: false, Title: "No paired NearMesh devices" }]);
+        nm.Set(NearMeshAvailability.Ready,
+        [
+            new("a", "Phone", "android", true, "online", true, false),
+            new("b", "Laptop", "windows", false, "offline", true, false),
+            new("c", "Blocked", "linux", true, "online", false, true),
+        ], "");
+        var nmList = NmTargets();
+        Require(nmList.Count == 3 && nmList[0].Enabled && nmList[1].Enabled && nmList[1].Subtitle.Contains("queue"));
+        Require(!nmList[2].Enabled && nmList[2].Subtitle == "Blocked");
+        nmList[1].Drop(["folder"]);
+        Require(nmSent is { Device.Id: "b", Paths: ["folder"] });
+        nm.SetTransfer(true, "a", "Sending", "TextSecondaryBrush", 0.5);
+        Require(NmTargets().Where(x => x.Id != "c").All(x => !x.Enabled && x.Subtitle == "Busy sending"));
     }
 
     static void Require(bool condition) { if (!condition) throw new InvalidOperationException("assertion failed"); }

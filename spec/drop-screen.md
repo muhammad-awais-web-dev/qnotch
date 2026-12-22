@@ -33,6 +33,7 @@ A target has an `id`, a `title`, an optional `subtitle`, a `glyph`, `enabled`, a
 | --- | --- | --- |
 | `files`, File tray | 10 | `add`, "Add to tray": "Keep them within reach". Disabled with "Already in the tray" when every dragged item is already in the tray. Its drop adds the items and selects the Files tab. |
 | `taildrop`, Taildrop | 20 | One tile per device (id: its stable id) while Tailscale is ready. The subtitle is the device's OS. A device is disabled with the first reason that applies: "Folders can't be sent" when every item is a folder, "Busy sending" while a send runs, then "Offline". When Tailscale is not ready, there is one disabled tile titled with the state ("Tailscale is not running", "Sign in to Tailscale", ...). Its drop sends the files and selects the Taildrop tab. |
+| `nearmesh`, NearMesh | 21 | One tile per device (id: its NearMesh device id) while the NearMesh local API answers. Files and folders are both accepted. The subtitle is the platform and presence; an offline device stays enabled and queues in NearMesh, a blocked device is disabled with "Blocked", and while a send runs every tile is disabled with "Busy sending". When NearMesh is not running, its QNotch local API is off, or it refuses QNotch, there is one disabled tile titled with that state. Its drop sends through NearMesh and selects the NearMesh tab. |
 
 ## Accessibility and diagnostics
 
